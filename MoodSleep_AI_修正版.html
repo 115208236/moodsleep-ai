@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F7F4ED">
+<title>MoodSleep AI｜智慧睡眠與情緒照護</title>
+<style>
+:root{--bg:#F7F4ED;--card:#FFFEFB;--text:#514B43;--sub:#968B7D;--main:#887A68;--soft:#EEE7DC;--line:#EAE3D8;--green:#AAB6A1;--pink:#D9BDB5;--danger:#B97870}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{max-width:720px;margin:auto;min-height:100vh;padding-bottom:94px}
+header{padding:22px 20px 12px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:23px;font-weight:800;letter-spacing:.4px}.sub{font-size:12px;color:var(--sub);margin-top:4px}
+.moon{width:44px;height:44px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:22px}
+main{padding:8px 17px 25px}.page{display:none}.page.active{display:block}
+.card{background:var(--card);border:1px solid #F0EBE3;border-radius:19px;padding:17px;margin-bottom:13px;box-shadow:0 3px 14px #6f60400a}
+.hero{background:linear-gradient(135deg,#EEE5D8,#F8F0E8);border:0;padding:22px}
+h1{font-size:23px;margin:9px 0 7px}h2{font-size:17px;margin:0 0 13px}h3{font-size:14px;margin:0 0 8px}
+p{line-height:1.7}.muted{color:var(--sub);font-size:12px;line-height:1.7}
+.section-title{font-size:17px;font-weight:750;margin:22px 0 12px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:17px}
+.stat{background:#F5F0E8;border-radius:14px;padding:13px}.stat strong{font-size:24px;display:block;margin:6px 0 3px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.feature{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:left;color:var(--text);min-height:112px}
+.feature:active{transform:scale(.98)}.feature .emoji{font-size:23px}.feature b{display:block;font-size:14px;margin:8px 0 4px}.feature small{font-size:11px;color:var(--sub)}
+label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:11px;background:#fff;padding:11px 12px;color:var(--text);outline:none}
+textarea{min-height:78px;resize:vertical}
+.primary,.secondary,.danger{border:0;border-radius:11px;padding:12px 14px;font-size:13px}
+.primary{background:var(--main);color:white;width:100%;margin-top:12px}.secondary{background:var(--soft);color:var(--text)}.danger{background:#F5E8E5;color:#995F57}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:720px;background:#FFFEFB;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 3px calc(9px + env(safe-area-inset-bottom));z-index:10}
+nav button{background:none;border:0;color:#A69A8B;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:48px}
+nav button strong{font-size:20px;font-weight:400}nav button.active{color:#786A58;font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{display:inline-block;padding:5px 9px;background:var(--soft);border-radius:20px;font-size:11px;color:var(--main)}
+.list-item{padding:12px 0;border-bottom:1px solid var(--line)}.list-item:last-child{border:0}
+.bar{height:10px;background:#EEE8DC;border-radius:20px;overflow:hidden;margin:7px 0 12px}.bar span{display:block;height:100%;background:var(--green);border-radius:20px}
+.chat{background:#F2EEE6;border-radius:13px;padding:13px;font-size:13px;line-height:1.8;white-space:pre-wrap}
+.mood-options{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.mood-options button{border:1px solid var(--line);background:white;border-radius:12px;padding:10px 2px;font-size:11px;color:var(--text)}
+.mood-options button.selected{background:#EEE5D8;border-color:var(--main)}
+footer{text-align:center;color:#B1A99D;font-size:10px;padding:15px}
+canvas{width:100%;height:190px;display:block}
+.notice{background:#F5EFE5;border-radius:12px;padding:12px;font-size:12px;line-height:1.7;color:#776B5D}
+.analysis-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.analysis-stat{background:#F5F0E8;border-radius:12px;padding:12px}
+.analysis-stat strong{display:block;font-size:21px;margin:5px 0}
+.insight{padding:12px 0;border-bottom:1px solid var(--line);line-height:1.7;font-size:13px}
+.insight:last-child{border-bottom:0}
+.level{display:inline-block;border-radius:20px;padding:3px 9px;font-size:11px;background:#EEE7DC;margin-left:5px}
+.level.low{background:#E8EFE5;color:#58704F}.level.mid{background:#F5EEDC;color:#8A713D}.level.high{background:#F5E5E2;color:#A65F56}
+.quick-questions{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.quick-questions button{border:1px solid var(--line);border-radius:20px;background:#F8F5EF;padding:8px 10px;color:var(--text);font-size:12px}
+.time-hint{font-size:11px;color:var(--sub);margin-top:4px}
+.empty{color:var(--sub);font-size:13px;text-align:center;padding:20px 5px}
+.save-toast{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom));transform:translate(-50%,14px);z-index:2000;max-width:calc(100% - 32px);padding:12px 18px;border-radius:14px;background:#514B43;color:#fff;font-size:13px;line-height:1.5;box-shadow:0 8px 28px #3f342a30;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
+.save-toast.show{opacity:1;transform:translate(-50%,0)}
+.save-toast.error{background:#995F57}
+
+
+/* 首頁啟動畫面 */
+.launch-cover{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:28px 24px calc(28px + env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 34%,#FFFDF8 0,#F7F1E8 48%,#EDE4D8 100%);text-align:center;overflow:hidden}
+.launch-cover[hidden]{display:none}
+.cover-deco{position:absolute;border:1px solid #D9CBBB;border-radius:50%;opacity:.55;pointer-events:none}
+.cover-deco.one{width:290px;height:290px;top:-105px;right:-105px}.cover-deco.two{width:230px;height:230px;bottom:-90px;left:-80px}
+.cover-content{position:relative;z-index:1;width:min(100%,390px)}
+.cover-moon{width:116px;height:116px;margin:0 auto 28px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#E9DDCC,#F7EFE4);box-shadow:0 14px 38px #8D78651c;font-size:58px;color:#887A68}
+.cover-kicker{font-size:10px;letter-spacing:3px;color:#A39482;font-weight:700}
+.cover-title{font-size:34px;letter-spacing:.5px;font-weight:800;margin:12px 0 8px;color:#625747}
+.cover-subtitle{font-size:14px;letter-spacing:2px;color:#9A8C7B;margin-bottom:24px}
+.cover-line{width:42px;height:1px;background:#CDBEAC;margin:0 auto 22px}
+.cover-description{font-size:13px;line-height:2;color:#897D6E;margin:0 auto 30px;max-width:285px}
+.cover-button{width:100%;max-width:250px;border:0;border-radius:999px;padding:15px 20px;background:#887A68;color:white;font-size:14px;letter-spacing:2px;box-shadow:0 8px 20px #887A682b}
+.cover-foot{font-size:10px;letter-spacing:1px;color:#B1A493;margin-top:22px}
+/* 時間水平滑動選單 */
+.time-native{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.time-picker{border:1px solid var(--line);border-radius:14px;background:#FFFEFB;padding:10px 9px;margin:7px 0 13px}
+.time-track-label{font-size:10px;color:var(--sub);margin:1px 0 6px 3px}
+.time-track{display:flex;gap:7px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding:2px 2px 8px;-webkit-overflow-scrolling:touch}
+.time-track+.time-track-label{margin-top:5px}
+.time-chip{flex:0 0 auto;min-width:47px;border:1px solid #EAE3D8;border-radius:10px;background:#F8F5EF;color:#756B5E;padding:9px 8px;font-size:12px}
+.time-chip.selected{background:#887A68;border-color:#887A68;color:#fff;font-weight:700}
+.time-track.minutes .time-chip{min-width:43px;padding:8px 6px;font-size:11px}
+.time-picker:focus-within{border-color:#B9AA97}
+@media(min-width:600px){main{padding-left:24px;padding-right:24px}.grid{grid-template-columns:repeat(3,1fr)}}
+
+/* 智慧照護新版 */
+.dashboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.dash-card{background:#F5F0E8;border-radius:14px;padding:13px;min-width:0}
+.dash-card .dash-label{font-size:11px;color:var(--sub)}.dash-card strong{display:block;font-size:23px;margin:6px 0 3px;overflow-wrap:anywhere}
+.care-panel{background:linear-gradient(135deg,#F3EEE5,#FFFEFB);border:1px solid #EAE3D8;border-radius:17px;padding:15px;margin:13px 0}
+.care-alert{border-left:4px solid #C6A36B;background:#F8F2E7;border-radius:10px;padding:11px;margin:9px 0;font-size:12px;line-height:1.75}
+.care-alert.high{border-left-color:#B97870;background:#F8ECE9}.care-alert.good{border-left-color:#8FA18A;background:#EEF3EB}
+.care-task{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px;line-height:1.6}.care-task:last-child{border:0}
+.care-task input{width:auto;margin:2px 0 0;accent-color:#887A68}
+.small-btn{border:1px solid var(--line);border-radius:9px;background:#F8F5EF;color:#766B5E;padding:7px 10px;font-size:11px;margin:3px 4px 3px 0}
+.field-hint{font-size:11px;color:var(--sub);line-height:1.6;margin-top:4px}
+.mood-options{grid-template-columns:repeat(4,1fr)}
+@media(max-width:380px){.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-card strong{font-size:20px}}
+
+</style>
+</head>
+<body>
+<div class="launch-cover" id="launchCover" role="dialog" aria-label="MoodSleep AI 歡迎畫面">
+ <div class="cover-deco one"></div><div class="cover-deco two"></div>
+ <div class="cover-content">
+  <div class="cover-moon">☾</div>
+  <div class="cover-kicker">WELCOME TO</div>
+  <div class="cover-title">MoodSleep AI</div>
+  <div class="cover-subtitle">睡眠與情緒照護</div>
+  <div class="cover-line"></div>
+  <p class="cover-description">記錄每一晚的睡眠，留意每一天的心情。<br>從了解自己開始，慢慢找回身心平衡。</p>
+  <button class="cover-button" onclick="enterApp()">開始使用　→</button>
+  <div class="cover-foot">SLEEP WELL · FEEL WELL</div>
+ </div>
+</div>
+<div class="app">
+<header><div><div class="logo">MoodSleep AI</div><div class="sub">讓每一夜，都更靠近好眠。</div></div><div class="moon">☾</div></header>
+<main>
+<section id="home" class="page active">
+ <div class="card hero"><span class="muted">YOUR PERSONAL WELLNESS SPACE</span><h1 id="greeting">今天也辛苦了 ♡</h1><p class="muted">每天花一點時間了解睡眠與情緒，讓照護建議更貼近自己的需要。</p>
+  <div class="dashboard-grid">
+   <div class="dash-card"><span class="dash-label">🌙 最近睡眠</span><strong id="homeSleep">尚無資料</strong><span class="muted" id="homeSleepSub">完成睡眠紀錄後顯示</span></div>
+   <div class="dash-card"><span class="dash-label">♡ 最近心情</span><strong id="homeMood">尚未記錄</strong><span class="muted" id="homeMoodSub">完成情緒紀錄後顯示</span></div>
+   <div class="dash-card"><span class="dash-label">壓力自評</span><strong id="homeStress">—</strong><span class="muted" id="homeStressSub">尚無壓力資料</span></div>
+   <div class="dash-card"><span class="dash-label">累積睡眠紀錄</span><strong id="homeRecordCount">0</strong><span class="muted">持續追蹤每一次變化</span></div>
+  </div>
+  <button class="primary" onclick="showPage('record')">＋ 開始記錄</button>
+ </div>
+ <div class="care-panel"><div class="row"><h2 style="margin:0">✧ 今日智慧照護提醒</h2><span class="pill" id="careStatus">等待紀錄</span></div><div id="homeCareAlert" class="muted" style="margin-top:9px">完成睡眠與情緒紀錄後，系統會依近期資料提供觀察與照護建議。</div></div>
+ <div class="section-title">智慧照護功能</div>
+ <div class="grid">
+  <button class="feature" onclick="showPage('record')"><span class="emoji">🌙</span><b>每日睡眠紀錄</b><small>入睡、起床與睡眠品質</small></button>
+  <button class="feature" onclick="showPage('mood')"><span class="emoji">🌷</span><b>每日情緒紀錄</b><small>心情、壓力與生活日記</small></button>
+  <button class="feature" onclick="showPage('analysis')"><span class="emoji">📊</span><b>睡眠情緒分析</b><small>觀察資料趨勢與關聯</small></button>
+  <button class="feature" onclick="showPage('assistant')"><span class="emoji">✨</span><b>智慧分析助手</b><small>依紀錄產生照護建議</small></button>
+  <button class="feature" onclick="showPage('education')"><span class="emoji">📖</span><b>護理衛教專區</b><small>睡眠與情緒照護知識</small></button>
+  <button class="feature" onclick="showPage('progress')"><span class="emoji">🏆</span><b>健康追蹤挑戰</b><small>每週摘要與七日任務</small></button>
+ </div>
+ <div class="card" style="margin-top:15px"><h3>每一步，都在靠近更好的自己</h3><p class="muted">不必急著成為最好的模樣。願意停下來聆聽身心、照顧今天的自己，就是一種值得肯定的前進。</p></div>
+</section>
+
+<section id="recordHub" class="page">
+ <div class="section-title">📝 每日健康紀錄</div>
+ <p class="muted">選擇今天想完成的紀錄，系統會依日期整理資料，方便後續追蹤與分析。</p>
+ <div class="grid">
+  <button class="feature" onclick="showPage('record')"><span class="emoji">🌙</span><b>記錄睡眠</b><small>上床時間、起床時間、睡眠品質與習慣</small></button>
+  <button class="feature" onclick="showPage('mood')"><span class="emoji">🌷</span><b>記錄情緒</b><small>今日心情、壓力程度與生活事件</small></button>
+ </div>
+ <div class="card"><h3>紀錄小提醒</h3><p class="muted">建議每天起床後記錄前一晚睡眠，並於當天完成情緒紀錄。同一天的兩筆資料配對後，才能納入睡眠與情緒相關性分析。</p></div>
+</section>
+
+<section id="record" class="page">
+ <div class="section-title">🌙 每日睡眠紀錄</div><button class="small-btn" onclick="showPage('recordHub')">← 返回紀錄總覽</button>
+ <div class="card">
+  <h2 id="sleepFormTitle">記下昨晚的睡眠</h2>
+  <label for="sleepDate">紀錄日期（起床日）</label><input id="sleepDate" type="date">
+  <label for="bedTime">上床／準備睡覺時間（24 小時制）</label><select class="time-native" id="bedTime" aria-label="上床時間"></select><div id="bedTimePicker" class="time-picker" aria-label="上床時間水平選單"></div>
+  <label for="wakeTime">起床時間（24 小時制）</label><select class="time-native" id="wakeTime" aria-label="起床時間"></select><div id="wakeTimePicker" class="time-picker" aria-label="起床時間水平選單"></div>
+  <div class="time-hint">請分別點選上床時間與起床時間的「小時」及「分鐘」，完成選擇後才能儲存。採 24 小時制。</div>
+  <label for="wakeCount">夜間醒來次數</label><input id="wakeCount" type="number" min="0" max="30" value="0">
+  <label for="sleepQuality">主觀睡眠品質（1～10分）</label><input id="sleepQuality" type="range" min="1" max="10" value="7" oninput="qualityValue.textContent=this.value+' 分'"><div class="muted" id="qualityValue">7 分</div>
+  <label for="sleepLatency">躺下後大約多久才睡著？</label><select id="sleepLatency"><option value="0">幾乎馬上</option><option value="15" selected>約 15 分鐘</option><option value="30">約 30 分鐘</option><option value="45">約 45 分鐘</option><option value="60">約 1 小時</option><option value="90">超過 1 小時</option></select>
+  <label for="morningEnergy">起床後的精神狀態</label><select id="morningEnergy"><option value="充足">精神充足</option><option value="普通" selected>普通</option><option value="疲倦">疲倦</option><option value="非常疲倦">非常疲倦</option></select>
+  <label for="caffeine">下午或晚上是否攝取咖啡因？</label><select id="caffeine"><option value="沒有">沒有</option><option value="有">有（咖啡、茶、能量飲料等）</option><option value="不確定">不確定</option></select>
+  <label for="screenUse">睡前 30 分鐘使用手機或平板？</label><select id="screenUse"><option value="沒有">沒有或很少</option><option value="有">有</option><option value="不確定">不確定</option></select>
+  <div class="field-hint">新增欄位是為了協助觀察睡眠習慣，不會單獨用來判斷疾病。</div>
+  <label for="sleepNote">睡眠備註（選填）</label><textarea id="sleepNote" placeholder="例如：半夜被聲音吵醒、睡前喝了茶……"></textarea>
+  <div class="field-hint">儲存前確認：日期、上床時間及起床時間都已選擇。若未點選時間，按下儲存時系統會提醒你。</div><button class="primary" id="saveSleepBtn" onclick="saveSleep()">儲存睡眠紀錄</button>
+ </div>
+ <div class="card"><h2>最近睡眠紀錄</h2><div id="sleepList" class="empty">尚未有睡眠紀錄</div></div>
+</section>
+
+<section id="mood" class="page">
+ <div class="section-title">🌷 每日情緒紀錄</div><button class="small-btn" onclick="showPage('recordHub')">← 返回紀錄總覽</button>
+ <div class="card">
+  <h2 id="moodFormTitle">今天的心情如何？</h2>
+  <label for="moodDate">紀錄日期</label><input id="moodDate" type="date">
+  <label>選擇最接近的心情（必選）</label><div class="field-hint">請點選下方其中一種心情；未選擇心情時，按下儲存會提醒你完成選擇。</div>
+  <div class="mood-options" id="moodOptions">
+   <button type="button" data-mood="開心" onclick="chooseMood(this)">😊<br>開心</button>
+   <button type="button" data-mood="平靜" onclick="chooseMood(this)">😌<br>平靜</button>
+   <button type="button" data-mood="疲倦" onclick="chooseMood(this)">😴<br>疲倦</button>
+   <button type="button" data-mood="焦慮" onclick="chooseMood(this)">😟<br>焦慮</button>
+   <button type="button" data-mood="低落" onclick="chooseMood(this)">😢<br>低落</button>
+   <button type="button" data-mood="生氣" onclick="chooseMood(this)">😠<br>生氣</button>
+   <button type="button" data-mood="委屈" onclick="chooseMood(this)">🥺<br>委屈</button>
+   <button type="button" data-mood="煩躁" onclick="chooseMood(this)">😣<br>煩躁</button>
+  </div>
+  <label for="stress">今天的壓力程度（1～10分）</label><input id="stress" type="range" min="1" max="10" value="5" oninput="stressValue.textContent=this.value+' 分'"><div class="muted" id="stressValue">5 分</div>
+  <label for="moodEvent">今天可能影響心情的事情</label><select id="moodEvent"><option value="無特別事件">無特別事件</option><option value="課業或工作">課業或工作</option><option value="人際關係">人際關係</option><option value="家庭因素">家庭因素</option><option value="身體不適">身體不適</option><option value="經濟因素">經濟因素</option><option value="其他生活事件">其他生活事件</option></select>
+  <label for="supportNeed">今天最希望獲得哪種支持？</label><select id="supportNeed"><option value="暫時不需要">暫時不需要</option><option value="有人傾聽與陪伴">有人傾聽與陪伴</option><option value="實際協助或分擔">實際協助或分擔</option><option value="整理問題與規劃">整理問題與規劃</option><option value="休息與放鬆">休息與放鬆</option><option value="鼓勵與肯定">鼓勵與肯定</option></select>
+  <label for="moodNote">心情日記（選填）</label><textarea id="moodNote" placeholder="今天發生了什麼事？有什麼感受？"></textarea>
+  <div class="field-hint">儲存前確認：已選擇今天最接近的心情。壓力分數及其他欄位可依實際情況填寫。</div><button class="primary" id="saveMoodBtn" onclick="saveMood()">儲存情緒紀錄</button>
+ </div>
+ <div class="card"><h2>最近情緒紀錄</h2><div id="moodList" class="empty">尚未有情緒紀錄</div></div>
+</section>
+
+<section id="analysis" class="page">
+ <div class="section-title">📊 睡眠與情緒分析</div>
+ <div class="card"><h2>睡眠時數趨勢（最近 30 筆）</h2><canvas id="sleepChart" width="600" height="220"></canvas><p class="muted">圖表呈現最近 30 筆；下方統計會同時參考全部累積紀錄。</p></div>
+ <div class="card"><h2>壓力程度趨勢（最近 30 筆）</h2><canvas id="stressChart" width="600" height="220"></canvas><div id="stressOverview" class="analysis-grid"></div><p class="muted">壓力分級：1～3 分低、4～6 分中、7～10 分高。此分級僅供自我觀察。</p></div>
+ <div class="card"><h2>智慧分析摘要</h2><div id="analysisSummary" class="muted">累積睡眠及情緒紀錄後，這裡會顯示摘要。</div></div>
+  <div class="card"><h2>逐筆睡眠分析（最近 30 筆）</h2><div id="sleepInsights" class="muted">尚無睡眠資料。</div></div>
+  <div class="card"><h2>逐筆情緒與壓力分析（最近 30 筆）</h2><div id="moodInsights" class="muted">尚無情緒資料。</div></div>
+  <div class="card"><h2>睡眠與情緒日期對照（最近 30 組）</h2><div id="combinedInsights" class="muted">當同一天有睡眠及情緒紀錄時，會顯示對照觀察。</div></div>
+  <div class="card"><h2>睡眠 × 情緒關聯統計說明</h2><div id="correlationExplanation" class="muted">累積同日期紀錄後，將說明相關係數的方向、強度與限制。</div></div>
+ <div class="notice">睡眠與情緒可能互相影響，但單靠個人日誌無法證明因果關係。建議持續記錄並搭配生活事件一起觀察。</div>
+</section>
+
+<section id="assistant" class="page">
+ <div class="section-title">✨ 智慧分析助手</div>
+ <div class="card"><h2>根據你的紀錄提供觀察</h2><p class="muted">目前版本使用裝置內的規則式摘要，不會把個人資料傳送至外部 AI。這不是診斷，也不能取代醫療專業評估。</p><div id="aiResult" class="chat">儲存睡眠與情緒紀錄後，按下方按鈕產生個人化摘要。</div><button class="primary" onclick="generateAdvice()">分析我的近期紀錄</button></div>
+ <div class="card"><h2>睡眠時數 × 壓力分數關聯分析</h2><div id="stressSleepCorrelation" class="chat">累積同日期的睡眠與情緒紀錄後，會分析兩者的變化關係。</div></div>
+ <div class="card"><h2>壓力分數代表什麼？如何改善？</h2><div class="list-item"><b>1～3 分｜低壓力</b><p class="muted">目前感受到的壓力較低，通常仍能應付日常事情。可維持規律作息、適度活動與休息，也記得安排讓自己開心的活動。</p></div><div class="list-item"><b>4～6 分｜中等壓力</b><p class="muted">可能開始感到忙碌、緊繃或疲倦，但多數時候仍能處理日常任務。建議找出主要壓力來源、把事情分成小步驟、安排休息並向可信任的人討論。</p></div><div class="list-item"><b>7～10 分｜高壓力</b><p class="muted">代表主觀感受到的壓力較強，可能伴隨焦慮、煩躁、注意力下降、肌肉緊繃或睡眠受影響。這不是疾病診斷，也不代表每個人都會出現相同症狀；若連續多日偏高，建議積極調整並尋求支持。</p></div><div class="notice">壓力分數是你對「今天壓力感受強度」的自我評估，不是客觀疾病量表，也不能單靠分數診斷焦慮或憂鬱。請依自己實際感受填寫，並搭配壓力事件、身體反應及生活功能一起觀察。</div><h3 style="margin-top:14px">可以怎麼做？</h3><ol class="muted" style="padding-left:20px;line-height:1.9"><li><b>辨認壓力來源：</b>寫下最困擾的 1～3 件事，區分可控制與暫時無法控制的部分。</li><li><b>拆解任務：</b>把大目標拆成小步驟，先完成最重要的一件事，避免一次要求自己全部做到。</li><li><b>練習放鬆：</b>用舒服的速度吸氣、慢慢吐氣 1～3 分鐘；不需憋氣，若頭暈就恢復自然呼吸。</li><li><b>照顧基本需求：</b>固定起床時間、規律吃飯、適度散步或伸展，並減少下午及晚間咖啡因。</li><li><b>尋求支持：</b>和信任的家人、朋友、師長談談，清楚說明自己需要傾聽、陪伴或實際協助。</li><li><b>適時求助：</b>若高壓力持續、影響睡眠／上課／工作，或情緒難以負荷，可向心理師、身心科或醫療專業人員求助。</li></ol></div>
+ <div class="card"><h2>睡眠照護小問答</h2><label for="question">你想了解什麼？</label><input id="question" placeholder="例如：睡前喝茶會影響睡眠嗎？"><button class="secondary" onclick="answerQuestion()">查看衛教回答</button><div class="quick-questions">
+    <button type="button" onclick="askQuick('睡前喝茶會影響睡眠嗎？')">咖啡因與睡眠</button>
+    <button type="button" onclick="askQuick('半夜一直醒來怎麼辦？')">夜間醒來</button>
+    <button type="button" onclick="askQuick('睡不著可以怎麼做？')">失眠怎麼辦</button>
+    <button type="button" onclick="askQuick('如何降低壓力與焦慮？')">壓力調適</button>
+    <button type="button" onclick="askQuick('白天很疲倦可能是什麼原因？')">白天疲倦</button>
+    <button type="button" onclick="askQuick('午睡多久比較適合？')">午睡時間</button>
+    <button type="button" onclick="askQuick('睡前使用手機有什麼影響？')">手機使用</button>
+    <button type="button" onclick="askQuick('什麼情況需要就醫？')">何時就醫</button>
+   </div><div id="answer" class="chat" style="margin-top:12px;display:none"></div></div>
+</section>
+
+<section id="education" class="page">
+ <div class="section-title">📖 護理衛教專區</div>
+ <div class="card"><h2>建立良好睡眠習慣</h2>
+  <div class="list-item"><h3>① 固定作息</h3><p class="muted">盡量每天在相近時間起床，逐步建立穩定的睡眠節律。</p></div>
+  <div class="list-item"><h3>② 留意咖啡因</h3><p class="muted">咖啡、茶、能量飲料及部分巧克力含咖啡因；若容易睡不好，可留意攝取時間與反應。</p></div>
+  <div class="list-item"><h3>③ 打造舒適環境</h3><p class="muted">保持臥室安靜、昏暗、通風，並選擇舒適的溫度。</p></div>
+  <div class="list-item"><h3>④ 睡前放鬆</h3><p class="muted">睡前安排安靜活動，例如閱讀、伸展或緩慢呼吸，減少刺激性活動。</p></div>
+  <div class="list-item"><h3>⑤ 白天適度活動</h3><p class="muted">規律活動與適度日照有助維持生理時鐘；避免太接近就寢時間進行激烈運動。</p></div>
+ </div>
+ <div class="card"><h2>壓力自我照護衛教</h2>
+  <p class="muted"><b>壓力是什麼？</b>壓力是面對要求、變化或威脅時，身心產生的反應。適量壓力有時能幫助準備與行動；若壓力過高或持續太久，可能影響睡眠、專注力、情緒、食慾及身體緊繃程度。</p>
+  <div class="list-item"><b>① 先辨認壓力來源</b><p class="muted">問問自己：「我現在最擔心的是什麼？身體哪裡感到緊繃？」把感受與事件寫下來，區分可控制和暫時無法控制的部分。</p></div>
+  <div class="list-item"><b>② 把事情拆小並排序</b><p class="muted">列出待辦事項，區分急迫與重要，先完成一件可掌握的小事；暫時無法解決的問題，可先安排稍後處理的時間。</p></div>
+  <div class="list-item"><b>③ 使用身體放鬆方法</b><p class="muted">緩慢呼吸、肩頸伸展、散步、聽音樂或短暫離開刺激環境。選擇自己做得到且願意持續的方法。</p></div>
+  <div class="list-item"><b>④ 照顧生活基本需求</b><p class="muted">維持規律睡眠與飲食、白天適度活動，避免過量咖啡因，並安排短暫休息。</p></div>
+  <div class="list-item"><b>⑤ 建立支持與適時求助</b><p class="muted">向信任的人說明具體需求，例如希望對方陪伴、協助分工或聽自己說話。若壓力長期偏高並影響睡眠、上課或工作，請尋求心理師或醫療專業協助。</p></div>
+  <div class="notice">壓力分數是主觀感受的自我追蹤，不是疾病診斷工具。若出現強烈絕望感、自傷或傷人念頭，請立即告知可信任的人並尋求緊急專業協助。</div>
+ </div>
+ <div class="card"><h2>簡易呼吸放鬆練習</h2><p class="muted">找舒服姿勢，輕柔吸氣，再慢慢吐氣，不需要憋氣或勉強深呼吸。</p><div id="breathText" style="font-size:22px;text-align:center;padding:20px">準備好了嗎？</div><button class="primary" id="breathBtn" onclick="breathing()">開始 1 分鐘練習</button></div>
+ <div class="notice">若長期失眠、白天功能明顯受影響、嚴重打鼾或睡眠中出現呼吸中斷，請尋求醫療專業評估。</div>
+</section>
+
+<section id="progress" class="page">
+ <div class="section-title">🏆 健康追蹤報告</div>
+ <div class="card"><h2>目前累積紀錄</h2><div class="stats"><div class="stat"><span>睡眠紀錄</span><strong id="sleepTotal">0</strong><span class="muted">筆</span></div><div class="stat"><span>情緒紀錄</span><strong id="moodTotal">0</strong><span class="muted">筆</span></div></div><div id="weeklyText" class="muted" style="margin-top:14px">開始記錄後，這裡會整理你的近期狀況。</div></div>
+ <div class="card"><h2>七日自我照護挑戰</h2><p class="muted">每天完成一個小行動，依照自己的狀況彈性調整。</p><div id="challengeList"></div><div class="row" style="margin-top:12px"><span class="muted" id="challengeCount">完成 0 / 7 天</span><button class="secondary" onclick="resetChallenge()">重新開始</button></div></div>
+ <div class="card"><h2>資料管理</h2><p class="muted">資料儲存在目前瀏覽器的 LocalStorage。清除瀏覽器資料或更換裝置可能造成紀錄遺失。</p><div class="actions"><button class="secondary" onclick="exportData()">匯出備份</button><button class="secondary" onclick="document.getElementById('importFile').click()">匯入還原</button><button class="danger" onclick="clearData()">清除所有紀錄</button></div><input id="importFile" type="file" accept="application/json,.json" style="display:none" onchange="importData(event)"><p class="field-hint">匯入會以備份檔內容取代目前的睡眠、情緒及挑戰資料，請先確認備份來源。</p></div>
+</section>
+
+<section id="profile" class="page">
+ <div class="section-title">個人中心</div>
+ <div class="card"><h2>♡ MoodSleep AI</h2><p class="muted">你的睡眠與情緒健康管理空間。</p><label for="nickname">暱稱（選填）</label><input id="nickname" placeholder="輸入暱稱"><button class="primary" onclick="saveNickname()">儲存暱稱</button></div>
+ <div class="card" id="researchPanel"><h2>研究資料分享｜讓每一份紀錄成為研究力量</h2>
+  <p class="muted">若你願意參與研究資料蒐集，可在了解說明並勾選同意後，自主將睡眠與情緒紀錄上傳至研究團隊伺服器。是否參與完全由你決定，不影響 App 使用。</p>
+  <div class="notice"><b>上傳資料範圍</b><br>僅包含睡眠日期、上床／起床時間、睡眠時數、睡眠品質、夜醒、入睡時間、起床精神、咖啡因與螢幕使用，以及情緒日期、心情類別、壓力自評與事件類別。暱稱、日記自由文字及裝置內個人備註不會上傳。系統會使用隨機研究代碼取代姓名；但日期與生活紀錄仍可能具有辨識風險，因此屬於去識別化／代碼化資料，不等於完全匿名。</div>
+  <div class="list-item"><b>建議的連續收集方式</b><p class="muted">① 每天起床後補記前一晚睡眠，睡眠日期以「起床日」為準。② 當天完成心情與壓力自評，才能形成同日期配對。③ 盡量連續記錄 14～30 天以上；漏記就留空，不要憑印象補造資料。④ 每個日期各保留一筆睡眠與一筆情緒紀錄，若編輯同一天資料會更新原紀錄。⑤ 系統會記錄實際儲存時間，供研究團隊檢查資料連續性。</p></div>
+  <p class="field-hint">正式研究收案前，請由指導老師／研究團隊確認研究目的、倫理審查或校內規範、資料保存期限、存取權限、聯絡窗口及撤回方式，並提供正式研究說明與同意書。</p>
+  <label for="researchEndpoint">研究團隊提供的 HTTPS 上傳 API 網址</label><input id="researchEndpoint" type="url" placeholder="請貼上團隊提供的 https://... API 網址">
+  <button class="secondary" onclick="saveResearchEndpoint()">儲存伺服器設定</button>
+  <label style="display:flex;gap:9px;align-items:flex-start;font-weight:400;margin-top:14px"><input id="researchConsent" type="checkbox" style="width:auto;margin-top:4px"><span>我已閱讀上述說明，了解上傳資料類別與用途，並自願同意將去識別化睡眠與情緒紀錄提供研究團隊分析。我知道可以不參與，也可以停止後續上傳。</span></label>
+  <div class="actions"><button class="primary" onclick="consentAndUpload()">同意並上傳研究資料</button><button class="secondary" onclick="withdrawResearchConsent()">停止後續分享</button></div>
+  <div id="researchStatus" class="field-hint" role="status">目前尚未同意分享資料。未勾選同意並按下上傳前，不會傳送任何資料。</div>
+  <p class="field-hint">上傳需要團隊已部署的 HTTPS API，且伺服器需支援本 App 的 JSON 格式與跨來源請求（CORS）。本頁不會自行建立伺服器，也不會在未取得同意時自動上傳。</p>
+ </div>
+ <div class="card" id="researchDatabase">
+  <h2>📚 研究資料分析庫（本機管理版）</h2>
+  <p class="muted">提供研究團隊彙整多位參與者資料的簡易工具。每位參與者先在自己的裝置匯出研究資料檔，再由資料管理者集中匯入同一台管理裝置，即可統整及計算相關係數。</p>
+  <div class="notice"><b>重要限制</b><br>這是儲存在目前瀏覽器的本機資料庫，不是網路伺服器。不同使用者的資料不會自動匯集；必須由參與者自願匯出資料檔，再由獲授權的研究管理者匯入。請勿將含有可識別個資的檔案放入此資料庫。</div>
+  <div class="actions">
+   <button class="secondary" onclick="downloadResearchFile()">匯出我的研究資料檔</button>
+   <button class="secondary" onclick="document.getElementById('researchImportFiles').click()">匯入參與者資料</button>
+   <button class="secondary" onclick="exportResearchCSV()">匯出彙整 CSV</button>
+   <button class="danger" onclick="clearResearchDatabase()">清空研究分析庫</button>
+  </div>
+  <input id="researchImportFiles" type="file" accept="application/json,.json" multiple style="display:none" onchange="importResearchFiles(event)">
+  <div id="researchDbSummary" class="analysis-grid" style="margin-top:12px"></div>
+  <h3>整體睡眠 × 壓力相關分析</h3><div id="researchDbAnalysis" class="muted">匯入參與者研究資料後，這裡會顯示整體統計及相關係數。</div>
+  <h3>資料收集完整度</h3><div id="researchDbCoverage" class="muted">尚未匯入資料。</div>
+ </div>
+ <div class="card"><h2>隱私與使用提醒</h2><p class="muted">本 App 為課程專題原型，提供自我紀錄、健康教育及趨勢觀察，不提供疾病診斷或治療。請勿輸入身分證字號、住址等敏感個資。一般使用時資料只儲存在此瀏覽器；只有在你閱讀研究說明、勾選同意並主動按下上傳，且設定研究團隊伺服器後，才會傳送指定的去識別化欄位。此版本的提醒採預設規則，並非臨床風險預測模型。</p></div>
+</section>
+</main>
+<footer>MoodSleep AI · 溫柔照顧每一個夜晚</footer>
+</div>
+
+<nav>
+ <button class="active" data-page="home" onclick="showPage('home')"><strong>⌂</strong>首頁</button>
+ <button data-page="recordHub" onclick="showPage('recordHub')"><strong>☾</strong>紀錄</button>
+ <button data-page="analysis" onclick="showPage('analysis')"><strong>▥</strong>分析</button>
+ <button data-page="assistant" onclick="showPage('assistant')"><strong>✧</strong>AI助手</button>
+ <button data-page="profile" onclick="showPage('profile')"><strong>♙</strong>我的</button>
+</nav>
+
+<script>
+const $=id=>document.getElementById(id);
+const get=(key,def=[])=>{try{return JSON.parse(localStorage.getItem('ms_'+key))??def}catch{return def}};
+const put=(key,val)=>{try{localStorage.setItem('ms_'+key,JSON.stringify(val));return true}catch(err){throw new Error('資料無法寫入此瀏覽器，可能是儲存空間不足或瀏覽器限制。請先匯出備份，或確認瀏覽器允許網站儲存資料。')}};
+let saveToastTimer=null;
+function showSaveNotice(message,isError=false){let el=$('saveToast');if(!el){el=document.createElement('div');el.id='saveToast';el.className='save-toast';el.setAttribute('role','status');el.setAttribute('aria-live','polite');document.body.appendChild(el)}el.textContent=message;el.classList.toggle('error',!!isError);el.classList.add('show');clearTimeout(saveToastTimer);saveToastTimer=setTimeout(()=>el.classList.remove('show'),2600)}
+let sleeps=get('sleeps'),moods=get('moods'),challenge=get('challenge',{}),selectedMood='',editingSleepDate='',editingMoodDate='';
+let sleepTimeTouched={bed:false,wake:false};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function initTimeSelect(id,defaultValue){const el=$(id);el.innerHTML='';for(let h=0;h<24;h++){for(let m=0;m<60;m++){const v=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');const op=document.createElement('option');op.value=v;op.textContent=v;el.appendChild(op)}}el.value=defaultValue;renderTimePicker(id);}
+function renderTimePicker(id){
+ const value=$(id).value||'00:00',parts=value.split(':'),hour=parts[0],minute=parts[1],host=$(id+'Picker');
+ const hours=Array.from({length:24},(_,h)=>{const v=String(h).padStart(2,'0');return `<button type="button" class="time-chip ${v===hour?'selected':''}" aria-pressed="${v===hour}" onclick="setTimePart('${id}','hour','${v}')">${v} 時</button>`}).join('');
+ const minutes=Array.from({length:60},(_,m)=>{const v=String(m).padStart(2,'0');return `<button type="button" class="time-chip ${v===minute?'selected':''}" aria-pressed="${v===minute}" onclick="setTimePart('${id}','minute','${v}')">${v} 分</button>`}).join('');
+ host.innerHTML=`<div class="time-track-label">選擇小時</div><div class="time-track hours">${hours}</div><div class="time-track-label">選擇分鐘</div><div class="time-track minutes">${minutes}</div>`;
+ const activeHour=host.querySelector('.hours .selected'),activeMinute=host.querySelector('.minutes .selected');
+ if(activeHour)activeHour.scrollIntoView({block:'nearest',inline:'center'});if(activeMinute)activeMinute.scrollIntoView({block:'nearest',inline:'center'});
+}
+function setTimePart(id,part,value){if(id==='bedTime')sleepTimeTouched.bed=true;if(id==='wakeTime')sleepTimeTouched.wake=true;const el=$(id),parts=el.value.split(':');if(part==='hour')parts[0]=value;else parts[1]=value;el.value=parts.join(':');renderTimePicker(id);}
+function enterApp(){const cover=$('launchCover');cover.hidden=true;document.body.style.overflow='';}
+document.body.style.overflow='hidden';
+initTimeSelect('bedTime','23:00');initTimeSelect('wakeTime','07:00');
+$('sleepDate').value=today();$('moodDate').value=today();
+function showPage(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',(b.dataset.page===id||(b.dataset.page==='recordHub'&&['record','mood'].includes(id)))));
+ window.scrollTo({top:0,behavior:'smooth'});
+ if(id==='analysis')drawAnalysis();
+ if(id==='profile')renderResearchDatabase();
+ if(id==='progress')renderProgress();
+ if(id==='assistant')generateAdvice();
+}
+function duration(start,end){
+ let [sh,sm]=start.split(':').map(Number),[eh,em]=end.split(':').map(Number);
+ let mins=eh*60+em-(sh*60+sm);if(mins<=0)mins+=1440;
+ return mins/60;
+}
+function fmt(n){return Number(n).toFixed(1)+' 小時'}
+function valid24h(t){return /^(?:[01]?[0-9]|2[0-3]):[0-5][0-9]$/.test(String(t||''))}
+function pressureLevel(n){return n<=3?'低':n<=6?'中':'高'}
+function levelClass(n){return n<=3?'low':n<=6?'mid':'high'}
+function saveSleep(){
+ const date=$('sleepDate').value,bed=$('bedTime').value,wake=$('wakeTime').value;
+ if(!date||!bed||!wake){showSaveNotice('請先確認紀錄日期、上床時間與起床時間。',true);return}
+ if(!valid24h(bed)||!valid24h(wake)){showSaveNotice('時間格式請使用 24 小時制，例如 23:30 或 07:00。',true);return}
+ if(bed===wake){showSaveNotice('上床時間與起床時間相同，請確認時間是否正確。',true);return}
+ const hours=duration(bed,wake);
+ if(hours>16&&!confirm('計算出的睡眠時間為 '+fmt(hours)+'，請確認時間是否正確。仍要儲存嗎？'))return;
+ const item={date,recordedAt:new Date().toISOString(),bed,wake,hours,awaken:Number($('wakeCount').value)||0,quality:Number($('sleepQuality').value),latency:Number($('sleepLatency').value||0),morningEnergy:$('morningEnergy').value,caffeine:$('caffeine').value,screenUse:$('screenUse').value,note:$('sleepNote').value.trim()};
+ const nextSleeps=[...sleeps.filter(x=>x.date!==date&&x.date!==editingSleepDate),item].sort((a,b)=>a.date.localeCompare(b.date));
+ try{put('sleeps',nextSleeps);sleeps=nextSleeps;}catch(err){showSaveNotice(err.message||'儲存失敗，請稍後再試。',true);return}
+ editingSleepDate='';$('sleepNote').value='';$('sleepDate').value=today();$('wakeCount').value='0';$('sleepQuality').value='7';$('qualityValue').textContent='7 分';$('sleepLatency').value='15';$('morningEnergy').value='普通';$('caffeine').value='沒有';$('screenUse').value='沒有';
+ $('bedTime').value='23:00';$('wakeTime').value='07:00';sleepTimeTouched={bed:false,wake:false};renderTimePicker('bedTime');renderTimePicker('wakeTime');$('sleepFormTitle').textContent='記下昨晚的睡眠';$('saveSleepBtn').textContent='儲存睡眠紀錄';renderAll();showSaveNotice('✓ 睡眠紀錄已成功儲存！');
+}
+function chooseMood(btn){
+ selectedMood=btn.dataset.mood;
+ document.querySelectorAll('.mood-options button').forEach(b=>b.classList.toggle('selected',b===btn));
+}
+function saveMood(){
+ const date=$('moodDate').value;
+ if(!date||!selectedMood){showSaveNotice('請先選擇紀錄日期及今天的心情。',true);return}
+ const item={date,recordedAt:new Date().toISOString(),mood:selectedMood,stress:Number($('stress').value),event:$('moodEvent').value,supportNeed:$('supportNeed').value,note:$('moodNote').value.trim()};
+ const nextMoods=[...moods.filter(x=>x.date!==date&&x.date!==editingMoodDate),item].sort((a,b)=>a.date.localeCompare(b.date));
+ try{put('moods',nextMoods);moods=nextMoods;}catch(err){showSaveNotice(err.message||'儲存失敗，請稍後再試。',true);return}
+ editingMoodDate='';$('moodNote').value='';$('moodDate').value=today();$('stress').value='5';$('stressValue').textContent='5 分';$('supportNeed').value='暫時不需要';selectedMood='';document.querySelectorAll('.mood-options button').forEach(b=>b.classList.remove('selected'));$('moodFormTitle').textContent='今天的心情如何？';$('saveMoodBtn').textContent='儲存情緒紀錄';renderAll();showSaveNotice('✓ 情緒紀錄已成功儲存！');
+}
+function renderLists(){
+ const sl=[...sleeps].reverse(),ml=[...moods].reverse();
+ $('sleepList').innerHTML=sl.length?sl.map(x=>`<div class="list-item"><div class="row"><b>${x.date}</b><span class="pill">${fmt(x.hours)}</span></div><p class="muted">上床 ${escapeHTML(x.bed||"—")} · 起床 ${escapeHTML(x.wake||"—")}（24 小時制）</p><p class="muted">睡眠品質 ${x.quality}/10 · 夜醒 ${x.awaken} 次 · 入睡約 ${x.latency??'—'} 分鐘</p><p class="muted">起床精神：${escapeHTML(x.morningEnergy||'未記錄')} · 咖啡因：${escapeHTML(x.caffeine||'未記錄')}</p><button class="small-btn" onclick="editSleep('${x.date}')">編輯</button><button class="small-btn" onclick="deleteEntry('sleeps','${x.date}')">刪除</button></div>`).join(''):'<div class="empty">尚未有睡眠紀錄</div>';
+ $('moodList').innerHTML=ml.length?ml.map(x=>`<div class="list-item"><div class="row"><b>${x.date} · ${x.mood}</b><span class="pill">壓力 ${x.stress}/10（${pressureLevel(Number(x.stress))}）</span></div><p class="muted">事件：${escapeHTML(x.event)} · 期待支持：${escapeHTML(x.supportNeed||'未記錄')}</p><p class="muted">${x.note?escapeHTML(x.note):''}</p><button class="small-btn" onclick="editMood('${x.date}')">編輯</button><button class="small-btn" onclick="deleteEntry('moods','${x.date}')">刪除</button></div>`).join(''):'<div class="empty">尚未有情緒紀錄</div>';
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function editSleep(date){
+ const x=sleeps.find(v=>v.date===date);if(!x)return;editingSleepDate=date;sleepTimeTouched={bed:true,wake:true};$('sleepDate').value=x.date;$('bedTime').value=x.bed||'23:00';$('wakeTime').value=x.wake||'07:00';renderTimePicker('bedTime');renderTimePicker('wakeTime');$('wakeCount').value=x.awaken??0;$('sleepQuality').value=x.quality??7;$('qualityValue').textContent=($('sleepQuality').value)+' 分';$('sleepLatency').value=String(x.latency??15);$('morningEnergy').value=x.morningEnergy||'普通';$('caffeine').value=x.caffeine||'沒有';$('screenUse').value=x.screenUse||'沒有';$('sleepNote').value=x.note||'';$('sleepFormTitle').textContent='編輯 '+date+' 的睡眠紀錄';$('saveSleepBtn').textContent='更新睡眠紀錄';showPage('record');
+}
+function editMood(date){
+ const x=moods.find(v=>v.date===date);if(!x)return;editingMoodDate=date;$('moodDate').value=x.date;selectedMood=x.mood;document.querySelectorAll('.mood-options button').forEach(b=>b.classList.toggle('selected',b.dataset.mood===x.mood));$('stress').value=x.stress??5;$('stressValue').textContent=$('stress').value+' 分';$('moodEvent').value=x.event||'無特別事件';$('supportNeed').value=x.supportNeed||'暫時不需要';$('moodNote').value=x.note||'';$('moodFormTitle').textContent='編輯 '+date+' 的情緒紀錄';$('saveMoodBtn').textContent='更新情緒紀錄';showPage('mood');
+}
+function deleteEntry(type,date){
+ if(!confirm('確定刪除 '+date+' 的紀錄？'))return;
+ if(type==='sleeps'){sleeps=sleeps.filter(x=>x.date!==date);put('sleeps',sleeps)}
+ else{moods=moods.filter(x=>x.date!==date);put('moods',moods)}
+ renderAll();
+}
+function recentByDate(arr){return [...arr].sort((a,b)=>b.date.localeCompare(a.date))}
+function homeCareMessage(){
+ const ss=recentByDate(sleeps).slice(0,3),mm=recentByDate(moods).slice(0,3),alerts=[];
+ const short=ss.filter(x=>Number(x.hours)<7).length,high=mm.filter(x=>Number(x.stress)>=7).length,poor=ss.filter(x=>Number(x.quality)<=4).length;
+ if(short>=2)alerts.push({level:'high',text:'最近 '+ss.length+' 筆睡眠紀錄中，有 '+short+' 筆少於 7 小時。建議檢視作息、白天精神及是否有睡眠不足情形。'});
+ if(high>=2)alerts.push({level:'high',text:'最近 '+mm.length+' 筆情緒紀錄中，有 '+high+' 筆壓力自評達 7 分以上。可以先辨認主要壓力來源，並尋求信任的人支持。'});
+ if(poor>=2)alerts.push({level:'',text:'最近多筆主觀睡眠品質偏低，可回顧夜醒、睡眠環境、咖啡因及身體不適等因素。'});
+ if(!ss.length&&!mm.length)return {status:'等待紀錄',html:'目前尚無足夠資料。先記錄睡眠與心情，系統才能逐步整理個人趨勢。'};
+ if(!alerts.length)return {status:'持續觀察',html:'目前近期紀錄沒有觸發特定提醒。請持續留意睡眠品質、白天精神及壓力感受，並維持適合自己的作息。'};
+ return {status:'建議留意',html:alerts.map(a=>`<div class="care-alert ${a.level}">${a.text}</div>`).join('')+'<div class="field-hint">這些是依自我紀錄設定的觀察提醒，不是醫療診斷。若困擾持續或影響日常生活，請尋求醫療專業評估。</div>'};
+}
+function renderHome(){
+ const s=recentByDate(sleeps)[0],m=recentByDate(moods)[0],nick=localStorage.getItem('ms_nickname');
+ $('homeSleep').textContent=s?fmt(s.hours):'尚無資料';$('homeSleepSub').textContent=s?s.date+' · 品質 '+(s.quality??'—')+'/10':'完成睡眠紀錄後顯示';
+ $('homeMood').textContent=m?m.mood:'尚未記錄';$('homeMoodSub').textContent=m?m.date+' · 今日事件：'+(m.event||'未填寫'):'完成情緒紀錄後顯示';
+ $('homeStress').textContent=m?Number(m.stress)+'/10':'—';$('homeStressSub').textContent=m?pressureLevel(Number(m.stress))+'壓力自評':'尚無壓力資料';
+ $('homeRecordCount').textContent=sleeps.length.toLocaleString('zh-TW');$('greeting').textContent=(nick?nick+'，':'')+'今天也辛苦了 ♡';
+ const alert=homeCareMessage();$('careStatus').textContent=alert.status;$('homeCareAlert').innerHTML=alert.html;
+}
+
+function drawChart(canvasId,items,valueFn,max,label){
+ const c=$(canvasId),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);
+ const data=items.slice(-30),pad=35,base=h-30,top=20,usable=base-top;
+ ctx.strokeStyle='#E9E2D7';ctx.lineWidth=1;
+ for(let i=0;i<=4;i++){let y=top+usable*i/4;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(w-12,y);ctx.stroke()}
+ if(!data.length){ctx.fillStyle='#998E80';ctx.font='16px sans-serif';ctx.fillText('累積紀錄後顯示圖表',pad,105);return}
+ const step=(w-pad-18)/Math.max(data.length-1,1);
+ ctx.strokeStyle='#8B9A82';ctx.lineWidth=3;ctx.beginPath();
+ data.forEach((d,i)=>{let x=pad+i*step,y=base-(valueFn(d)/max)*usable;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});
+ ctx.stroke();
+ data.forEach((d,i)=>{let x=pad+i*step,y=base-(valueFn(d)/max)*usable;ctx.fillStyle='#8B9A82';ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#786F64';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText(valueFn(d),x,y-10);ctx.fillText(d.date.slice(5),x,h-8)});
+}
+function drawAnalysis(){
+  const recentS=recentByDate(sleeps).slice(0,30).reverse(),recentM=recentByDate(moods).slice(0,30).reverse();
+  drawChart('sleepChart',sleeps,x=>x.hours,12,'小時');
+  drawChart('stressChart',moods,x=>x.stress,10,'分數');
+  const allSleep=sleeps,allMood=moods;
+  const avg=allSleep.length?allSleep.reduce((a,b)=>a+Number(b.hours||0),0)/allSleep.length:0;
+  const avgStress=allMood.length?allMood.reduce((a,b)=>a+Number(b.stress||0),0)/allMood.length:0;
+  const high=allMood.filter(x=>Number(x.stress)>=7).length;
+  const lowSleep=allSleep.filter(x=>Number(x.hours)<7).length;
+  $('analysisSummary').innerHTML=`<b>累積資料總覽</b><br>睡眠紀錄 ${allSleep.length} 筆，平均 ${allSleep.length?fmt(avg):'尚無資料'}；情緒紀錄 ${allMood.length} 筆，平均壓力 ${allMood.length?avgStress.toFixed(1)+'/10（'+pressureLevel(avgStress)+'壓力）':'尚無資料'}。<br>睡眠少於 7 小時：${lowSleep} 筆；高壓力（7～10 分）：${high} 筆。<br><br><b>近期觀察</b><br>圖表與逐筆說明顯示最近 30 筆，累積統計則使用全部紀錄。${allSleep.length?(avg<7?'整體平均睡眠少於 7 小時，可留意是否經常睡眠不足及白天精神狀況。':'整體平均睡眠達 7 小時以上，仍需搭配睡眠品質與白天精神判斷是否休息足夠。'):''} ${allMood.length?(high?`共有 ${high} 筆高壓力紀錄，建議回顧當時事件並安排支持。`:'目前沒有高壓力紀錄，可持續觀察變化。'):''}`;
+  $('stressOverview').innerHTML=allMood.length?`<div class="analysis-stat"><span class="muted">全部紀錄平均壓力</span><strong>${avgStress.toFixed(1)} / 10</strong><span class="level ${levelClass(avgStress)}">${pressureLevel(avgStress)}壓力</span></div><div class="analysis-stat"><span class="muted">高壓力紀錄</span><strong>${high} 筆</strong><span class="muted">自評 7～10 分</span></div>`:'<div class="muted">尚無壓力資料</div>';
+  $('sleepInsights').innerHTML=recentS.length?[...recentS].reverse().map(x=>{
+    const h=Number(x.hours||0),q=Number(x.quality||0),aw=Number(x.awaken||0);
+    let msg=h<6?'睡眠時間偏短，建議檢視就寢時間及白天疲倦情形。':h<7?'睡眠時間略少，可嘗試提早安排休息。':h<=9?'睡眠時數落在多數成人常見建議範圍，仍要觀察醒來後是否有精神。':'睡眠時間較長，若仍疲倦或經常需要長時間睡眠，可留意身體狀況。';
+    msg+=q<=4?' 主觀睡眠品質偏低，可回顧夜間干擾因素。':q<=6?' 睡眠品質普通，持續觀察即可。':' 主觀睡眠品質不錯。';
+    if(aw>=3)msg+=` 夜間醒來 ${aw} 次較多，建議記錄是否與噪音、頻尿或不適有關。`;
+    return `<div class="insight"><b>${x.date} · ${fmt(h)}</b><br><span class="muted">上床 ${escapeHTML(x.bed||'—')}／起床 ${escapeHTML(x.wake||'—')} · 品質 ${q}/10 · 夜醒 ${aw} 次 · 入睡約 ${x.latency??'—'} 分鐘 · 起床精神 ${escapeHTML(x.morningEnergy||'未記錄')}</span><br>${msg}</div>`;
+  }).join(''):'尚無睡眠資料，請先新增紀錄。';
+  $('moodInsights').innerHTML=recentM.length?[...recentM].reverse().map(x=>{
+    const n=Number(x.stress||0),cls=levelClass(n);
+    let msg=n>=7?'壓力偏高，建議暫停一下、拆解目前的待辦事項，並尋求可信任的人支持。':n>=4?'壓力中等，可留意壓力來源並安排適當休息。':'壓力自評較低，可維持有幫助自己的生活習慣。';
+    const moodAdvice={焦慮:'若感到焦慮，可嘗試緩慢吐氣、寫下擔心的事情。',低落:'若低落持續或影響生活，請找信任的人聊聊並考慮尋求專業協助。',疲倦:'可留意近期睡眠、活動量及身體不適是否影響精神。',開心:'可記下讓自己感到愉快的事件，作為日後調適的資源。',平靜:'可持續維持讓自己感到穩定的生活節奏。'};
+    return `<div class="insight"><b>${x.date} · ${escapeHTML(x.mood||'未填心情')}</b><span class="level ${cls}">${pressureLevel(n)}壓力 ${n}/10</span><br>${msg} ${moodAdvice[x.mood]||''}<br><span class="muted">可能影響事件：${escapeHTML(x.event||'未填寫')} · 期待支持：${escapeHTML(x.supportNeed||'未記錄')}</span>${x.note?`<br><span class="muted">日記：${escapeHTML(x.note)}</span>`:''}</div>`;
+  }).join(''):'尚無情緒資料，請先新增紀錄。';
+  const moodMap=new Map(moods.map(x=>[x.date,x]));
+  const pairs=recentS.filter(x=>moodMap.has(x.date));
+  $('combinedInsights').innerHTML=pairs.length?[...pairs].reverse().map(x=>{
+    const m=moodMap.get(x.date),h=Number(x.hours||0),st=Number(m.stress||0);
+    let text=h<7&&st>=7?'這天睡眠較短且壓力偏高，可留意其他日期是否也有類似情形。':h<7?'這天睡眠較短，但壓力未達高分，可觀察生活事件是否影響心情。':st>=7?'這天壓力偏高，睡眠時數尚可；可進一步檢視情緒事件及睡眠品質。':'這天睡眠時數與壓力自評沒有同時呈現明顯偏高狀況。';
+    return `<div class="insight"><b>${x.date}</b><br>睡眠 ${fmt(h)} · 心情 ${escapeHTML(m.mood)} · 壓力 ${st}/10（${pressureLevel(st)}）<br>${text}</div>`;
+  }).join(''):'目前沒有同一天同時具有睡眠及情緒紀錄的日期。請盡量在同一天完成兩種紀錄，方便對照。';
+  $('correlationExplanation').innerHTML=correlationText().replace(/\n/g,'<br>');
+}
+function pairedSleepStress(){
+ const moodMap=new Map(moods.map(x=>[x.date,x]));
+ return sleeps.filter(x=>moodMap.has(x.date)).map(x=>({date:x.date,hours:Number(x.hours),stress:Number(moodMap.get(x.date).stress),mood:moodMap.get(x.date).mood,event:moodMap.get(x.date).event,quality:Number(x.quality||0)})).filter(x=>Number.isFinite(x.hours)&&Number.isFinite(x.stress)).sort((a,b)=>a.date.localeCompare(b.date));
+}
+function correlationText(){
+ const pairs=pairedSleepStress();
+ if(pairs.length<2)return `目前只有 ${pairs.length} 筆同日期配對資料。請盡量在同一天完成睡眠與情緒紀錄；同日期配對後才可比較兩者變化。`;
+ const xs=pairs.map(x=>x.hours),ys=pairs.map(x=>x.stress),mx=xs.reduce((a,b)=>a+b,0)/xs.length,my=ys.reduce((a,b)=>a+b,0)/ys.length;
+ const numerator=xs.reduce((a,x,i)=>a+(x-mx)*(ys[i]-my),0),dx=Math.sqrt(xs.reduce((a,x)=>a+(x-mx)**2,0)),dy=Math.sqrt(ys.reduce((a,y)=>a+(y-my)**2,0));
+ const r=dx&&dy?numerator/(dx*dy):null;
+ const minH=Math.min(...xs),maxH=Math.max(...xs),minS=Math.min(...ys),maxS=Math.max(...ys);
+ let direction='',strength='';
+ if(r===null){direction='無法判定';strength='資料變化不足';}
+ else {direction=r<=-0.2?'負向（睡眠較長時，壓力傾向較低）':r>=0.2?'正向（睡眠較長時，壓力也傾向較高）':'接近零（沒有明顯線性方向）';const a=Math.abs(r);strength=a<0.2?'幾乎沒有線性相關':a<0.4?'弱相關':a<0.6?'中度相關':a<0.8?'高度相關':'非常高度相關';}
+ const shortHigh=pairs.filter(x=>x.hours<7&&x.stress>=7).length;
+ const bands=[{name:'少於 6 小時',test:x=>x.hours<6},{name:'6 至未滿 7 小時',test:x=>x.hours>=6&&x.hours<7},{name:'7 至 9 小時',test:x=>x.hours>=7&&x.hours<=9},{name:'超過 9 小時',test:x=>x.hours>9}];
+ const bandText=bands.map(b=>{const a=pairs.filter(b.test);return a.length?`${b.name}：${a.length} 組，平均壓力 ${(a.reduce((z,x)=>z+x.stress,0)/a.length).toFixed(1)} 分`:''}).filter(Boolean).join('；')||'尚無分組資料';
+ const moodGroups=[...new Set(pairs.map(x=>x.mood).filter(Boolean))].map(m=>{const a=pairs.filter(x=>x.mood===m);return `${m} ${a.length} 組（平均睡眠 ${(a.reduce((z,x)=>z+x.hours,0)/a.length).toFixed(1)} 小時、平均壓力 ${(a.reduce((z,x)=>z+x.stress,0)/a.length).toFixed(1)} 分）`}).join('；')||'尚無心情類別資料';
+ const caution=pairs.length<10?'目前配對筆數少於 10，係數容易受少數日期影響，請視為初步探索。':pairs.length<30?'已有一些連續紀錄，但仍可能受生活事件、身體狀況及作息變化干擾。':'已有較多配對紀錄，結果較能呈現個人長期變化，但仍不代表因果關係。';
+ return `【資料範圍】全部累積同日期配對資料：${pairs.length} 組（睡眠日期以起床日為準；同一天同時有睡眠與情緒紀錄才納入）。\n【平均值】平均睡眠 ${mx.toFixed(1)} 小時；平均壓力 ${my.toFixed(1)}/10。\n【資料分布】睡眠 ${minH.toFixed(1)}～${maxH.toFixed(1)} 小時；壓力 ${minS}～${maxS} 分。\n【Pearson 相關係數】${r===null?'無法計算（其中一項資料沒有變化）':'r = '+r.toFixed(3)}。\n【結果解讀】${direction}；${strength}。\n【不同睡眠時數的壓力平均】${bandText}。\n【不同心情類別】${moodGroups}。\n【生活情形】睡眠少於 7 小時且壓力達 7 分以上，共 ${shortHigh} 組。\n【這代表什麼？】r 介於 -1 到 +1：越接近 -1，代表兩者越常反方向變動；越接近 +1，代表越常同方向變動；越接近 0，代表沒有明顯的「直線型」關係。\n【資料限制】${caution}相關不等於因果；課業／工作、人際、身體不適、藥物、咖啡因、夜醒及紀錄習慣都可能同時影響睡眠與情緒。壓力分數是個人主觀自評，並非經驗證的心理診斷量表。本分析未進行統計顯著性檢定，也不能用來診斷疾病。建議持續每日記錄，並搭配事件紀錄一起解讀。`;
+}
+function generateAdvice(){
+ const s=recentByDate(sleeps).slice(0,30),m=recentByDate(moods).slice(0,30);let out=[];
+ if(!s.length&&!m.length)out.push('目前還沒有紀錄。先從每天記下睡眠與心情開始，累積資料後才能提供較有參考價值的觀察。');
+ if(s.length){let avg=s.reduce((a,b)=>a+Number(b.hours||0),0)/s.length;out.push('【睡眠觀察】最近 '+s.length+' 筆平均睡眠 '+fmt(avg)+'。'+(avg<7?'平均少於 7 小時，可能未達多數成人常見睡眠需求；可試著固定起床時間、提早安排就寢，並觀察白天精神。':'平均達 7 小時以上，仍需搭配睡眠品質、夜醒及白天精神判斷是否休息足夠。'))}
+ if(m.length){let stress=m.reduce((a,b)=>a+Number(b.stress||0),0)/m.length,high=m.filter(x=>Number(x.stress)>=7).length;out.push('【壓力分數解讀】最近 '+m.length+' 筆平均 '+stress.toFixed(1)+'/10，屬於'+pressureLevel(stress)+'壓力；其中高壓力（7～10 分）有 '+high+' 筆。此分數代表你主觀感受到的壓力強度，不是疾病診斷。1～3 分可維持目前有效習慣；4～6 分建議辨認壓力源、拆解任務並安排休息；7～10 分建議優先減少非必要負擔、找可信任的人支持，若持續影響生活可尋求心理或醫療專業協助。')}
+ if(s.length&&m.length)out.push('【睡眠與壓力關聯】'+correlationText()+'\n【改善建議】每天安排 10～20 分鐘不被打擾的休息或散步；用紙筆列出待辦事項並排序；睡前做 1～3 分鐘緩慢呼吸、減少螢幕與咖啡因；若壓力來自人際或課業／工作，可嘗試向相關人士提出具體需求。');
+ $('aiResult').textContent=out.join('\n\n');
+ $('stressSleepCorrelation').textContent=correlationText();
+}
+function askQuick(q){$('question').value=q;answerQuestion()}
+function answerQuestion(){
+  const q=$('question').value.trim();if(!q){alert('請先輸入問題');return}
+  const answers=[
+    [/咖啡|茶|可樂|能量|咖啡因/,'咖啡、茶、可樂、能量飲料及部分巧克力可能含咖啡因，會刺激中樞神經、延後睡意。對咖啡因敏感的人，下午或傍晚飲用也可能影響夜間睡眠。建議記錄飲用種類、時間及睡眠反應，並嘗試在睡前至少 6 小時避免攝取；個體代謝差異很大。'],
+    [/手機|螢幕|平板|電腦/,'睡前長時間使用手機可能讓就寢時間延後，訊息、遊戲及影片也會使大腦保持清醒。建議睡前 30～60 分鐘降低螢幕使用，改以閱讀、聽舒緩音樂或伸展取代；若必須使用，降低亮度並避免刺激性內容。'],
+    [/焦慮|壓力|緊張|煩躁/,'先辨認壓力來源，將問題分成「現在能處理」與「暫時無法控制」兩類。可以緩慢吸氣、延長吐氣，或把待辦事項寫下來並一次處理一件事。也可向信任的人表達需求。若焦慮持續、影響睡眠或日常功能，建議尋求心理師或身心科協助。'],
+    [/失眠|睡不著|入睡困難/,'不要一直看時鐘或強迫自己入睡。可先離開床，到光線較暗且安靜的地方做平靜活動，感到睡意再回床；隔天盡量固定起床時間，白天避免過長或太晚的午睡。若每週多次、持續數週且影響白天生活，建議就醫評估。'],
+    [/半夜|夜醒|醒來|早醒/,'夜間醒來可能與環境噪音、光線、溫度、壓力、疼痛、頻尿或睡眠呼吸問題有關。可記錄醒來時間、次數及伴隨狀況，並改善臥室環境。若長期頻繁夜醒、白天嗜睡或伴隨喘醒，請諮詢醫療人員。'],
+    [/疲倦|嗜睡|沒精神|精神不好/,'白天疲倦可能與睡眠時間不足、睡眠品質不佳、作息不規律、壓力或身體狀況有關。建議同時觀察睡眠時數、夜醒、情緒、藥物及咖啡因使用。若充分休息仍持續疲倦，或影響上課、工作及安全，建議就醫評估。'],
+    [/午睡|午覺/,'若需要午睡，可先嘗試 10～20 分鐘，安排在下午較早的時段；太久或太晚午睡可能降低夜間睡意。若午睡後反而更昏沉，可縮短時間或調整時段。'],
+    [/運動|活動|日照|曬太陽/,'白天規律活動及適度接觸自然光，有助於維持生理時鐘。可從散步開始，依體能逐步增加活動量；睡前避免太激烈的運動，並依個人狀況調整。'],
+    [/飲酒|酒|喝酒|抽菸|尼古丁/,'酒精可能讓人較快產生睡意，但會使後半夜睡眠較破碎，不建議用酒助眠。尼古丁具有刺激性，也可能干擾睡眠。若有使用習慣，可記錄使用時間與睡眠變化，必要時尋求戒除支持。'],
+    [/夢|惡夢/,'作夢是睡眠過程中的正常現象。若惡夢頻繁且造成害怕入睡、夜間驚醒或白天情緒受影響，可記錄發生頻率及近期壓力，並與醫療或心理專業人員討論。'],
+    [/就醫|醫生|醫師|警訊|打鼾|呼吸中止/,'若失眠持續且影響白天功能、嚴重打鼾、睡眠中疑似呼吸中止、常喘醒、白天無法控制地嗜睡，或有不明原因的持續疲倦，建議就醫評估。若出現胸痛、嚴重呼吸困難或意識改變，應立即尋求緊急醫療協助。'],
+    [/情緒|低落|難過|哭|心情/,'可以先替自己的感受命名，並記錄事件、想法及身體反應。安排規律飲食、睡眠、活動與人際支持，不需要責備自己。若低落或失去興趣持續兩週以上、明顯影響生活，建議尋求專業評估；若有自傷念頭，請立即找人陪伴並尋求緊急協助。'],
+    [/飲食|吃|宵夜|晚餐/,'睡前避免吃得過飽或太油膩，以免胃部不適影響睡眠；若容易餓醒，可視個人狀況安排少量、清淡點心。避免睡前大量飲水，並留意咖啡因來源。']
+  ];
+  const found=answers.find(([re])=>re.test(q));
+  const a=found?found[1]:'可以先從規律起床、舒適安靜的睡眠環境、白天適度活動及睡前放鬆做起。建議把問題描述得更具體，例如「半夜醒來」、「白天很疲倦」或「壓力大睡不著」，就能提供更貼近主題的衛教說明。若症狀持續或影響生活，請諮詢醫療專業人員。';
+  $('answer').style.display='block';$('answer').textContent='【照護建議】\\n'+a+'\\n\\n【提醒】以上為一般健康教育資訊，不能取代個別診斷與治療。';
+}
+const tasks=['記錄今天的睡眠','記錄今天的心情','睡前安排10分鐘放鬆','留意下午咖啡因攝取','白天安排適度活動','睡前減少螢幕使用','回顧本週睡眠與情緒'];
+function renderProgress(){
+ $('sleepTotal').textContent=sleeps.length;$('moodTotal').textContent=moods.length;
+ const avg=sleeps.length?sleeps.reduce((a,b)=>a+b.hours,0)/sleeps.length:0;
+ $('weeklyText').textContent=sleeps.length?'所有紀錄平均睡眠 '+fmt(avg)+'。持續累積一至兩週資料，會更容易看出個人趨勢。':'開始記錄後，這裡會整理你的近期狀況。';
+ $('challengeList').innerHTML=tasks.map((t,i)=>`<label style="display:flex;align-items:center;gap:9px;font-weight:400;padding:8px 0"><input type="checkbox" style="width:auto;margin:0" ${challenge[i]?'checked':''} onchange="toggleTask(${i},this.checked)">${t}</label>`).join('');
+ $('challengeCount').textContent='完成 '+Object.values(challenge).filter(Boolean).length+' / 7 項';
+}
+function toggleTask(i,v){challenge[i]=v;put('challenge',challenge);renderProgress()}
+function resetChallenge(){if(confirm('要重新開始七日挑戰嗎？')){challenge={};put('challenge',challenge);renderProgress()}}
+function getResearchParticipantCode(){
+ let id=localStorage.getItem('ms_research_participant');
+ if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'MS-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);localStorage.setItem('ms_research_participant',id)}
+ return id;
+}
+function saveResearchEndpoint(){
+ const value=$('researchEndpoint').value.trim();
+ if(value&&!/^https:\/\//i.test(value)){alert('為保護資料安全，伺服器網址必須使用 HTTPS。');return}
+ localStorage.setItem('ms_research_endpoint',value);$('researchStatus').textContent=value?'已儲存伺服器網址。尚未上傳任何資料。':'已清除伺服器網址。';
+}
+function researchPayload(){
+ const participantCode=getResearchParticipantCode();
+ const sleepRecords=sleeps.map(x=>({recordId:participantCode+'-sleep-'+x.date,type:'sleep',date:x.date,recordedAt:x.recordedAt||null,bedTime:x.bed||null,wakeTime:x.wake||null,sleepHours:Number(x.hours),awakenings:Number(x.awaken||0),sleepQuality:Number(x.quality||0),sleepLatencyMinutes:x.latency==null?null:Number(x.latency),morningEnergy:x.morningEnergy||null,caffeine:x.caffeine||null,screenUse:x.screenUse||null}));
+ const moodRecords=moods.map(x=>({recordId:participantCode+'-mood-'+x.date,type:'mood',date:x.date,recordedAt:x.recordedAt||null,moodCategory:x.mood||null,stressScore:Number(x.stress),eventCategory:x.event||null,supportCategory:x.supportNeed||null}));
+ return {app:'MoodSleep AI',schemaVersion:'1.0',researchParticipantCode:participantCode,exportedAt:new Date().toISOString(),syncMode:'upsert_by_recordId',recordCount:sleepRecords.length+moodRecords.length,records:[...sleepRecords,...moodRecords]};
+}
+function consentAndUpload(){
+ if(!$('researchConsent').checked){alert('請先閱讀研究資料說明並勾選自願同意，才能上傳。');return}
+ const endpoint=($('researchEndpoint').value||localStorage.getItem('ms_research_endpoint')||'').trim();
+ if(!endpoint||!/^https:\/\//i.test(endpoint)){alert('請先輸入研究團隊提供的 HTTPS API 網址並儲存設定。');return}
+ if(!sleeps.length&&!moods.length){alert('目前沒有可上傳的睡眠或情緒紀錄。');return}
+ const consent={consented:true,consentedAt:new Date().toISOString(),consentVersion:'1.0'};localStorage.setItem('ms_research_consent',JSON.stringify(consent));
+ if(!confirm('即將把 '+(sleeps.length+moods.length)+' 筆去識別化紀錄傳送至：\n'+endpoint+'\n確認這是研究團隊提供的正式網址後再繼續。是否上傳？'))return;
+ const payload=researchPayload();$('researchStatus').textContent='正在連線研究伺服器，請稍候……';
+ fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...payload,consent})})
+ .then(async response=>{const body=await response.text();if(!response.ok)throw new Error('伺服器回應 '+response.status+'：'+body.slice(0,180));let parsed={};try{parsed=body?JSON.parse(body):{}}catch{};localStorage.setItem('ms_research_last_upload',new Date().toISOString());$('researchStatus').textContent='上傳成功。伺服器回覆：'+(parsed.message||'資料已送出')+'；本機紀錄仍會保留。';alert('研究資料已成功送出！請確認團隊伺服器端也已完成接收與保存。')})
+ .catch(error=>{$('researchStatus').textContent='上傳失敗：'+error.message+'。資料仍保留在本機，請確認 API 網址、伺服器狀態與 CORS 設定。';alert('目前無法完成上傳，資料沒有因此從本機刪除。')});
+}
+function withdrawResearchConsent(){
+ localStorage.removeItem('ms_research_consent');$('researchConsent').checked=false;$('researchStatus').textContent='已停止後續上傳。先前已成功送至研究團隊伺服器的資料不會因本操作自動刪除；若要撤回已提供資料，請依研究團隊正式撤回／刪除流程聯絡團隊。';
+}
+function getResearchDatabase(){return get('research_db',{participants:[],records:[]})}
+function downloadJSON(filename,data){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function downloadResearchFile(){
+ if(!sleeps.length&&!moods.length){alert('目前沒有睡眠或情緒紀錄可以匯出。');return}
+ const payload=researchPayload();payload.dataKind='participant_research_export';
+ downloadJSON('MoodSleep_研究資料_'+payload.researchParticipantCode.slice(0,8)+'.json',payload);
+ alert('研究資料檔已產生。請由參與者自行決定是否交給研究管理者匯入；請使用安全管道傳送。');
+}
+function pearsonCorrelation(rows,xKey,yKey){
+ if(rows.length<3)return null;
+ const xs=rows.map(r=>Number(r[xKey])),ys=rows.map(r=>Number(r[yKey]));
+ const mx=xs.reduce((a,b)=>a+b,0)/xs.length,my=ys.reduce((a,b)=>a+b,0)/ys.length;
+ const dx=Math.sqrt(xs.reduce((a,x)=>a+(x-mx)**2,0)),dy=Math.sqrt(ys.reduce((a,y)=>a+(y-my)**2,0));
+ if(!dx||!dy)return null;
+ return xs.reduce((a,x,i)=>a+(x-mx)*(ys[i]-my),0)/(dx*dy);
+}
+function importResearchFiles(event){
+ const files=[...(event.target.files||[])];if(!files.length)return;
+ Promise.all(files.map(f=>f.text().then(t=>({name:f.name,data:JSON.parse(t)})))).then(items=>{
+  const db=getResearchDatabase();let added=0,skipped=0;
+  for(const item of items){
+   const d=item.data;
+   if(d.app!=='MoodSleep AI'||!Array.isArray(d.records)||!d.researchParticipantCode){skipped++;continue}
+   const pid=String(d.researchParticipantCode);
+   if(!db.participants.includes(pid))db.participants.push(pid);
+   for(const rec of d.records){
+    if(!rec||!rec.recordId||!['sleep','mood'].includes(rec.type)||!rec.date){skipped++;continue}
+    const idx=db.records.findIndex(x=>x.recordId===rec.recordId);
+    if(idx>=0)db.records[idx]={...rec,participantCode:pid};else{db.records.push({...rec,participantCode:pid});added++}
+   }
+  }
+  db.updatedAt=new Date().toISOString();put('research_db',db);renderResearchDatabase();
+  alert('匯入完成：新增 '+added+' 筆紀錄；略過 '+skipped+' 筆不符合格式或無效資料。');
+ }).catch(err=>alert('部分檔案無法讀取，請確認是 MoodSleep AI 匯出的研究資料 JSON。')).finally(()=>event.target.value='');
+}
+function renderResearchDatabase(){
+ const db=getResearchDatabase(),records=db.records||[],people=new Set(records.map(x=>x.participantCode).filter(Boolean));
+ const sleepsR=records.filter(x=>x.type==='sleep'),moodsR=records.filter(x=>x.type==='mood');
+ const moodMap=new Map(moodsR.map(x=>[x.participantCode+'|'+x.date,x]));
+ const pairs=sleepsR.map(x=>{const m=moodMap.get(x.participantCode+'|'+x.date);return m?{participantCode:x.participantCode,date:x.date,hours:Number(x.sleepHours),stress:Number(m.stressScore)}:null}).filter(x=>x&&Number.isFinite(x.hours)&&Number.isFinite(x.stress));
+ $('researchDbSummary').innerHTML=[
+  ['參與者人數',people.size],['睡眠紀錄',sleepsR.length],['情緒紀錄',moodsR.length],['同日配對',pairs.length]
+ ].map(([k,v])=>`<div class="stat"><span>${k}</span><strong>${Number(v).toLocaleString('zh-TW')}</strong><span class="muted">筆／人</span></div>`).join('');
+ if(pairs.length<3){$('researchDbAnalysis').innerHTML=`目前有 ${pairs.length} 組同日配對資料。至少累積 3 組才顯示探索性相關係數；建議每位參與者連續記錄 14～30 天，並盡量同日完成睡眠及情緒紀錄。`}
+ else{
+  const r=pearsonCorrelation(pairs,'hours','stress');
+  let meaning='資料變化不足，無法計算相關係數。';
+  if(r!==null){const strength=Math.abs(r)<.2?'幾乎無線性相關':Math.abs(r)<.4?'弱相關':Math.abs(r)<.6?'中度相關':Math.abs(r)<.8?'高度相關':'非常高度相關';const dir=r<-.0?'負相關：睡眠時數較長時，壓力分數傾向較低。':r>0?'正相關：睡眠時數較長時，壓力分數也傾向較高。':'接近零相關：沒有明顯線性方向。';meaning=`${dir} 整體強度為「${strength}」。`}
+  $('researchDbAnalysis').innerHTML=`<div class="insight"><b>Pearson r = ${r===null?'無法計算':r.toFixed(3)}</b><br>有效配對：${pairs.length} 組；涵蓋 ${people.size} 位參與者。<br>${meaning}<br><span class="muted">此結果是探索性群體統計，不能證明睡眠與壓力的因果關係。不同參與者的差異、重複測量與缺失資料都可能影響結果；正式研究應由統計方法規劃確認分析單位與模型。</span></div>`;
+ }
+ const byPerson=[...people].map(pid=>{const a=records.filter(x=>x.participantCode===pid),ds=new Set(a.map(x=>x.date));return {pid,n:ds.size}});
+ $('researchDbCoverage').innerHTML=byPerson.length?byPerson.map(x=>`<div class="list-item">研究代碼：${escapeHTML(x.pid.slice(0,12))}…　·　有紀錄日期 ${x.n} 天</div>`).join(''):'尚未匯入資料。';
+}
+function exportResearchCSV(){
+ const db=getResearchDatabase(),rows=db.records||[];if(!rows.length){alert('研究分析庫目前沒有資料。');return}
+ const cols=['participantCode','recordId','type','date','recordedAt','sleepHours','sleepQuality','awakenings','sleepLatencyMinutes','moodCategory','stressScore','eventCategory'];
+ const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const csv='\uFEFF'+[cols.join(','),...rows.map(r=>cols.map(k=>quote(r[k])).join(','))].join('\r\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='MoodSleep_研究彙整資料.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function clearResearchDatabase(){
+ if(!confirm('確定清空這台裝置中的研究分析庫？不會刪除參與者自己裝置上的原始紀錄。'))return;
+ localStorage.removeItem('ms_research_db');renderResearchDatabase();alert('本機研究分析庫已清空。');
+}
+function exportData(){
+ const data={app:'MoodSleep AI',exportedAt:new Date().toISOString(),sleeps,moods,challenge};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='MoodSleep備份.json';a.click();URL.revokeObjectURL(url);
+}
+function importData(event){
+ const file=event.target.files&&event.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(data.app!=='MoodSleep AI'||!Array.isArray(data.sleeps)||!Array.isArray(data.moods))throw new Error('格式不符');if(!confirm('匯入備份會取代目前的睡眠、情緒及挑戰紀錄，確定繼續嗎？'))return;sleeps=data.sleeps;moods=data.moods;challenge=data.challenge||{};put('sleeps',sleeps);put('moods',moods);put('challenge',challenge);renderAll();alert('資料還原成功！');}catch(e){alert('無法讀取備份，請確認是否為 MoodSleep AI 匯出的 JSON 檔。')}finally{event.target.value=''}};reader.readAsText(file,'utf-8');
+}
+function clearData(){
+ if(!confirm('確定清除所有睡眠、情緒及挑戰紀錄？此動作無法復原。'))return;
+ sleeps=[];moods=[];challenge={};['sleeps','moods','challenge','careChecks','careFeedback'].forEach(k=>localStorage.removeItem('ms_'+k));renderAll();alert('紀錄已清除');
+}
+function saveNickname(){localStorage.setItem('ms_nickname',$('nickname').value.trim());renderHome();alert('暱稱已儲存')}
+let breathTimer=null,breathStep=0;
+function breathing(){
+ if(breathTimer){clearInterval(breathTimer);breathTimer=null;$('breathBtn').textContent='開始 1 分鐘練習';$('breathText').textContent='準備好了嗎？';return}
+ const steps=['慢慢吸氣','慢慢吐氣','放鬆肩膀'];breathStep=0;let count=0;
+ $('breathBtn').textContent='結束練習';
+ $('breathText').textContent=steps[0];
+ breathTimer=setInterval(()=>{count++;breathStep=(breathStep+1)%3;$('breathText').textContent=steps[breathStep];if(count>=12){clearInterval(breathTimer);breathTimer=null;$('breathText').textContent='練習完成，謝謝你照顧自己 ♡';$('breathBtn').textContent='再次練習'}},5000);
+}
+function renderAll(){renderHome();renderLists();drawAnalysisIfVisible();renderProgress()}
+function drawAnalysisIfVisible(){if($('analysis').classList.contains('active'))drawAnalysis()}
+if(localStorage.getItem('ms_nickname'))$('nickname').value=localStorage.getItem('ms_nickname');
+if($('researchEndpoint')&&localStorage.getItem('ms_research_endpoint'))$('researchEndpoint').value=localStorage.getItem('ms_research_endpoint');
+if($('researchStatus')&&localStorage.getItem('ms_research_consent'))$('researchStatus').textContent='此裝置已記錄研究分享同意。每次上傳仍須由你主動按下上傳按鈕。';
+renderAll();
+</script>
+</body>
+</html>
